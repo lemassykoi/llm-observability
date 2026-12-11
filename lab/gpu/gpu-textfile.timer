@@ -1,0 +1,12 @@
+[Unit]
+# Lab R4 — refresh the GPU textfile every 30 s (Prometheus scrape_interval is
+# 15 s; 30 s resolution is plenty for GPU util/VRAM/temp/power).
+Description=Refresh GPU textfile every 30s — llm-observability
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

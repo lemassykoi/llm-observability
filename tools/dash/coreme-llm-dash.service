@@ -1,0 +1,30 @@
+[Unit]
+Description=LLM audit dashboard — read-only view of the laneA lane logs (:80)
+Documentation=file:///srv/llm-stack/docs/handoff/the upstream proxy handoff
+After=network-online.target coreme-llm-proxy.service
+Wants=network-online.target
+
+[Service]
+User=lldash
+Group=lldash
+EnvironmentFile=/etc/coreme-llm-dash/dash.env
+ExecStart=/usr/bin/python3 /opt/coreme-llm-dash/dash.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+# Bind privileged port 80 WITHOUT running as root:
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# Resource guards — must never compete with the GPU serving workload:
+MemoryMax=256M
+MemoryHigh=192M
+CPUWeight=10
+IOWeight=10
+# Deliberately NO IPAddressDeny (llm-lab hardware.md wedge trap).
+
+[Install]
+WantedBy=multi-user.target

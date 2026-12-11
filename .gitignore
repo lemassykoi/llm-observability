@@ -1,0 +1,15 @@
+# secrets & runtime state — never committed
+issued/
+*.key
+keys.json
+engine.env
+proxy.env
+dash.env
+collect-dash.env
+INITIAL-PASS
+htpasswd
+# probe dumps (evidence, local only)
+probe/
+# python
+__pycache__/
+*.pyc

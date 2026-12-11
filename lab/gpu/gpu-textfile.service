@@ -1,0 +1,15 @@
+[Unit]
+# Lab R4 — nvidia-smi textfile collector for node_exporter (ARCHITECTURE-STUDY §1.3).
+# Additive + inert until node_exporter is installed: the .prom file is written
+# every 30 s; nothing serves it yet (operator decision — see README-lab.md §R4).
+Description=GPU textfile collector (nvidia-smi -> .prom) — llm-observability
+
+[Service]
+Type=oneshot
+# @ENGINE@ is substituted per-box at install time with the lane's engine label
+# (PROXY_ENGINE_LABEL: "laneA vLLM" / "laneB Strata") — the engine-monitor tab
+# joins GPU series to lanes on it. Bounded cardinality: engine + gpu index only.
+# NB: the value MUST stay quoted — systemd splits unquoted Environment= values
+# on spaces (bit us 2026-12-06: "laneA vLLM" landed as "laneA").
+Environment=GPU_TEXTFILE_ENGINE="@ENGINE@"
+ExecStart=/usr/bin/python3 /opt/llm-observability/gpu-textfile.py

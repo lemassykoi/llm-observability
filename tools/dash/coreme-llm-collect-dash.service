@@ -1,0 +1,40 @@
+# /etc/systemd/system/coreme-llm-collect-dash.service — tracked copy in
+# tools/dash/. Install with:
+#   sudo cp /srv/llm-stack/tools/dash/coreme-llm-collect-dash.service /etc/systemd/system/
+#   && sudo systemctl daemon-reload && sudo systemctl enable --now coreme-llm-collect-dash.service
+# Unified collector-dash (P4): merged live view of the laneA (.231) + laneB
+# (.234) audit logs, read-only over ssh, ZERO durable storage (RAM rings only).
+# Node-local service on the control node — binds 127.0.0.1:3121, fronted by the nginx
+# vhost collector.example (80 -> 301 https, 443 TLS -> proxy_pass).
+# Runbook: the ops runbook §4x; handoff §15 (P4).
+[Unit]
+Description=LLM unified collector-dash — merged laneA + laneB audit view (127.0.0.1:3121, collector.example)
+Documentation=file:///srv/llm-stack/docs/handoff/the upstream proxy handoff
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=user
+Group=user
+EnvironmentFile=/etc/coreme-llm-collect-dash/collect-dash.env
+ExecStart=/usr/bin/python3 /opt/coreme-llm-collect-dash/collect.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+# ssh ControlMaster sockets live here (writable under ProtectSystem=strict):
+RuntimeDirectory=coreme-llm-collect-dash
+NoNewPrivileges=true
+ProtectSystem=strict
+# read-only so ~/.ssh/id_ed25519_aiops stays readable for the lane ssh tails
+# (the service must NOT be able to write anything anywhere):
+ProtectHome=read-only
+PrivateTmp=true
+# Resource guards — observability must never compete with work:
+MemoryMax=384M
+MemoryHigh=256M
+CPUWeight=10
+IOWeight=10
+# Deliberately NO IPAddressDeny (llm-lab hardware.md wedge trap precedent).
+
+[Install]
+WantedBy=multi-user.target

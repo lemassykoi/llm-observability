@@ -1,0 +1,24 @@
+[Unit]
+Description=LLM observability proxy — lane box (public port -> loopback engine)
+Documentation=file:///srv/llm-stack/docs/handoff/the upstream proxy handoff
+After=network-online.target lane-a-engine.service
+Wants=network-online.target
+
+[Service]
+User=llmproxy
+Group=llmproxy
+EnvironmentFile=/etc/coreme-llm-proxy/proxy.env
+ExecStart=/usr/bin/python3 /opt/coreme-llm-proxy/proxy.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/llm-proxy
+PrivateTmp=true
+# Deliberately NO IPAddressDeny / IPFilterRule here: the sandbox-wedge trap is
+# documented in llm-lab hardware.md (laneA vllm-monitor history). Do not add it.
+
+[Install]
+WantedBy=multi-user.target
